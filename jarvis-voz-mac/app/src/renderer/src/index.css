@@ -1,0 +1,164 @@
+@import 'tailwindcss';
+
+html,
+body,
+#root {
+  margin: 0;
+  height: 100%;
+  background: transparent !important;
+  overflow: hidden;
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+}
+
+/* ---------- esfera "reator" ---------- */
+.esfera {
+  --nivel: 0;
+  --cor1: #7c3aed;
+  --cor2: #a78bfa;
+  --forca: 0.35;
+  position: relative;
+  width: 408px;
+  height: 408px;
+  margin: 37px;
+  border-radius: 9999px;
+  cursor: pointer;
+  touch-action: none;
+  transition: filter 0.4s ease;
+}
+.esfera[data-estado='parado'] {
+  --forca: 0.3;
+  filter: saturate(0.55) brightness(0.8);
+}
+.esfera[data-estado='conectando'] {
+  --cor1: #8b5cf6;
+  --cor2: #c4b5fd;
+  --forca: 0.55;
+}
+.esfera[data-estado='ouvindo'] {
+  --cor1: #a78bfa;
+  --cor2: #ddd6fe;
+  --forca: 0.7;
+}
+.esfera[data-estado='falando'] {
+  --cor1: #7c3aed;
+  --cor2: #c084fc;
+  --forca: 1;
+}
+
+.esfera-brilho {
+  position: absolute;
+  inset: -31px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, color-mix(in srgb, var(--cor1) 70%, transparent) 30%, transparent 68%);
+  opacity: calc(0.25 + var(--forca) * 0.35 + var(--nivel) * 0.6);
+  transform: scale(calc(0.92 + var(--nivel) * 0.22));
+  filter: blur(6px);
+  pointer-events: none;
+}
+.esfera-anel {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: conic-gradient(from 0deg, var(--cor1), var(--cor2), var(--cor1), #3b0764, var(--cor1));
+  -webkit-mask: radial-gradient(circle, transparent 56%, #000 57.5%, #000 69%, transparent 70.5%);
+  mask: radial-gradient(circle, transparent 56%, #000 57.5%, #000 69%, transparent 70.5%);
+  box-shadow:
+    0 0 calc(10px + var(--nivel) * 30px) var(--cor1),
+    inset 0 0 calc(8px + var(--nivel) * 20px) var(--cor2);
+  animation: girar 9s linear infinite;
+  pointer-events: none;
+}
+.esfera[data-estado='conectando'] .esfera-anel {
+  animation-duration: 1.4s;
+}
+.esfera-tracos {
+  position: absolute;
+  inset: 9px;
+  border-radius: 9999px;
+  border: 2px dashed color-mix(in srgb, var(--cor2) 75%, transparent);
+  opacity: calc(0.35 + var(--nivel) * 0.6);
+  animation: girar 16s linear infinite reverse;
+  pointer-events: none;
+}
+.esfera-miolo {
+  position: absolute;
+  inset: 12%;
+  border-radius: 9999px;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 40%, #2e1065, #0b0618);
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, var(--cor2) 80%, transparent),
+    0 0 calc(12px + var(--nivel) * 26px) var(--cor1);
+  transform: scale(calc(1 + var(--nivel) * 0.08));
+  pointer-events: none;
+}
+.esfera-miolo svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+}
+.nucleo-ticks line {
+  stroke: color-mix(in srgb, var(--cor2) 85%, transparent);
+  stroke-width: 2;
+}
+.nucleo-ticks {
+  opacity: calc(0.55 + var(--nivel) * 0.45);
+  animation: girar 40s linear infinite;
+}
+.nucleo-arcos circle {
+  stroke: var(--cor2);
+  stroke-width: 5;
+  filter: drop-shadow(0 0 4px var(--cor1));
+}
+.nucleo-arcos {
+  animation: girar 7s linear infinite;
+}
+.nucleo-arcos2 circle {
+  stroke: color-mix(in srgb, var(--cor2) 70%, #fff);
+  stroke-width: 3;
+}
+.nucleo-arcos2 {
+  animation: girar 4s linear infinite reverse;
+}
+.esfera[data-estado='conectando'] .nucleo-arcos {
+  animation-duration: 1.2s;
+}
+.nucleo {
+  position: absolute;
+  inset: 34%;
+  border-radius: 9999px;
+  background: radial-gradient(circle, #fff 0%, #f5f3ff 22%, var(--cor2) 48%, var(--cor1) 70%, transparent 74%);
+  box-shadow:
+    0 0 calc(18px + var(--nivel) * 50px) var(--cor2),
+    0 0 calc(40px + var(--nivel) * 80px) var(--cor1);
+  transform: scale(calc(0.9 + var(--nivel) * 0.35));
+  opacity: calc(0.7 + var(--forca) * 0.3);
+}
+
+@keyframes girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- ícone de onda na pílula ---------- */
+.onda rect {
+  fill: #c4b5fd;
+  transform-origin: center;
+  transform-box: fill-box;
+  transform: scaleY(0.45);
+}
+.onda.ativa rect {
+  animation: onda 0.9s ease-in-out infinite;
+}
+@keyframes onda {
+  0%,
+  100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
